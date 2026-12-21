@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* AUDITLY - Mode sombre */
+
+.dark body {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.dark .bg-white {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-slate-50 {
+  background-color: #0f172a !important;
+}
+
+.dark .bg-slate-100 {
+  background-color: #334155 !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+.dark .bg-blue-50 {
+  background-color: #172554 !important;
+}
+
+.dark .text-blue-900 {
+  color: #dbeafe !important;
+}
+
+.dark .text-blue-700 {
+  color: #bfdbfe !important;
+}
+
+/* AUDITLY - Professional PDF Export */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 13mm;
+  }
+
+  html,
+  body {
+    width: 210mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #172033 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .auditly-print,
+  .auditly-print * {
+    visibility: visible;
+  }
+
+  .auditly-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #172033 !important;
+    background: #ffffff !important;
+    font-size: 10pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .auditly-print section {
+    box-shadow: none !important;
+    border-radius: 8px !important;
+    break-inside: auto;
+  }
+
+  .auditly-print h1,
+  .auditly-print h2,
+  .auditly-print h3,
+  .auditly-print h4 {
+    color: #172033 !important;
+    break-after: avoid;
+  }
+
+  .auditly-print p,
+  .auditly-print li {
+    line-height: 1.5 !important;
+  }
+
+  .auditly-print .auditly-cover {
+    min-height: 260mm !important;
+    height: 260mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .auditly-print .auditly-cover,
+  .auditly-print .auditly-cover * {
+    color: #ffffff !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+    .auditly-print .auditly-priority-header {
+    display: block !important;
+    margin-bottom: 12px !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+      .auditly-print .auditly-recommendation {
+    display: block !important;
+    position: static !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 20px !important;
+    padding-top: 4px !important;
+  }
+ 
+  .auditly-print .bg-white {
+    background: #ffffff !important;
+  }
+
+  .auditly-print .text-slate-500,
+  .auditly-print .text-slate-600 {
+    color: #475569 !important;
+  }
+
+  .auditly-print .text-green-700 {
+    color: #15803d !important;
+  }
+
+  .auditly-print .text-orange-700 {
+    color: #c2410c !important;
+  }
+
+  .auditly-print .text-blue-700 {
+    color: #1d4ed8 !important;
+  }
+
+  /* Lisibilité des rapports PDF, même en mode sombre */
+  .auditly-print .bg-slate-50,
+  .auditly-print .bg-slate-100,
+  .auditly-print .bg-blue-50 {
+    background: #f8fafc !important;
+  }
+
+  .auditly-print .text-slate-900,
+  .auditly-print .text-slate-800,
+  .auditly-print .text-slate-700 {
+    color: #172033 !important;
+  }
+
+  .auditly-print .border-slate-200,
+  .auditly-print .border-slate-300 {
+    border-color: #e2e8f0 !important;
+  }
+}
