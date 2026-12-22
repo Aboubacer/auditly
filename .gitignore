@@ -55,3 +55,5 @@ next-env.d.ts
 /app/page.tsx.backup*
 /app/api/ai-analysis/route.ts.backup*
 /app/api/audit/route.ts.backup*
+
+/app/login/page.backup-before-password-reset.tsx
