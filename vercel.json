@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/scheduled-audits",
-      "schedule": "0 2 * * *"
+      "schedule": "15 2 * * *"
     }
   ]
 }
