@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "schedules": {
-    "auditly-scheduled-audits": {
-      "schedule": "*/15 * * * *",
-      "path": "/api/scheduled-audits"
+  "crons": [
+    {
+      "path": "/api/scheduled-audits",
+      "schedule": "0 2 * * *"
     }
-  }
+  ]
 }

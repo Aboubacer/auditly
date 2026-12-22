@@ -237,7 +237,7 @@ function calculateNextRunAt(currentDate: string, frequency: string) {
 
   return nextDate.toISOString();
 }
-export async function POST(request: Request) {
+async function handleScheduledAudits(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
 
   if (!cronSecret) {
@@ -439,6 +439,14 @@ if (retryError || !retriedSchedule) {
     processedCount: results.length,
     results,
   });
+}
+
+export async function GET(request: Request) {
+  return handleScheduledAudits(request);
+}
+
+export async function POST(request: Request) {
+  return handleScheduledAudits(request);
 }
 
 
