@@ -2537,7 +2537,9 @@ setMessage("Audit terminé et enregistré avec succès !");
                               {group.label}
                             </h4>
                             <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${group.color}`}>
-                              {items.length} {language === "fr" ? "recommandation(s)" : "recommendation(s)"}
+                              {items.length} {language === "fr"
+                              ? items.length === 1 ? "recommandation" : "recommandations"
+                               : items.length === 1 ? "recommendation" : "recommendations"}
                             </span>
                           </div>
 

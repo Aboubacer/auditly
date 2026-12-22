@@ -159,14 +159,20 @@ body {
     page-break-after: avoid !important;
   }
 
-      .auditly-print .auditly-recommendation {
-    display: block !important;
-    position: static !important;
-    break-inside: avoid-page !important;
-    page-break-inside: avoid !important;
-    margin-bottom: 20px !important;
-    padding-top: 4px !important;
-  }
+    .auditly-print .auditly-recommendation {
+  display: block !important;
+  position: static !important;
+  break-inside: auto !important;
+  page-break-inside: auto !important;
+  margin-bottom: 20px !important;
+  padding-top: 4px !important;
+}
+
+.auditly-print .auditly-recommendation > p:first-child {
+  break-after: avoid !important;
+  page-break-after: avoid !important;
+}
+
  
   .auditly-print .bg-white {
     background: #ffffff !important;
