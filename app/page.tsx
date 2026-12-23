@@ -997,9 +997,11 @@ export default function Home() {
   const [auditHistory, setAuditHistory] = useState<any[]>([]);
   const [sevenDaysAgo, setSevenDaysAgo] = useState<Date | null>(null);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [pdfLoadingId, setPdfLoadingId] = useState<string | null>(null);
   const [historySearch, setHistorySearch] = useState("");
   const [historyPeriod, setHistoryPeriod] = useState("all");
   const [userEmail, setUserEmail] = useState("");
+  const [userFullName, setUserFullName] = useState("");
   const [scheduledAudits, setScheduledAudits] = useState<any[]>([]);
   const [scheduledAuditsLoading, setScheduledAuditsLoading] = useState(true);
   const [scheduledAuditUrl, setScheduledAuditUrl] = useState("");
@@ -1185,6 +1187,7 @@ async function loadUserEmail() {
 
   if (!error && data.user) {
     setUserEmail(data.user.email ?? "");
+    setUserFullName(data.user.user_metadata?.full_name ?? "");
 
     const savedLanguage =
       data.user.user_metadata?.preferred_language === "en"
@@ -1423,35 +1426,51 @@ async function rerunAudit(auditUrl: string) {
   }, 100);
 }
 async function downloadAuditPdf(auditId: string) {
-  const { data, error } = await supabase
-    .from("audits")
-    .select("audit_result")
-    .eq("id", auditId)
-    .single();
+  if (pdfLoadingId) return;
 
-  if (error || !data?.audit_result) {
-    setMessage(
-      language === "fr"
-        ? "Impossible de récupérer ce rapport."
-        : "Unable to retrieve this report."
-    );
-    return;
-  }
+  setPdfLoadingId(auditId);
 
-  setResult(data.audit_result);
-  setMessage("");
+  try {
+    const { data, error } = await supabase
+      .from("audits")
+      .select("audit_result")
+      .eq("id", auditId)
+      .single();
 
-  setTimeout(() => {
-    reportRef.current?.scrollIntoView({
-      behavior: "auto",
-      block: "start",
-    });
+    if (error || !data?.audit_result) {
+      setMessage(
+        language === "fr"
+          ? "Impossible de récupérer ce rapport."
+          : "Unable to retrieve this report."
+      );
+      return;
+    }
+
+    setResult(data.audit_result);
+    setMessage("");
 
     setTimeout(() => {
-      window.print();
-    }, 500);
-  }, 100);
+      reportRef.current?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+
+      setTimeout(() => {
+        window.print();
+        setPdfLoadingId(null);
+      }, 500);
+    }, 100);
+  } catch (error) {
+    console.error("Erreur export PDF :", error);
+    setMessage(
+      language === "fr"
+        ? "Une erreur est survenue lors de la préparation du PDF."
+        : "An error occurred while preparing the PDF."
+    );
+    setPdfLoadingId(null);
+  }
 }
+
 async function deleteAudit(auditId: string) {
   const confirmed = window.confirm(
     language === "fr"
@@ -1831,11 +1850,11 @@ setMessage("Audit terminé et enregistré avec succès !");
 
 <div className="flex items-center gap-3">
   <span className="hidden text-sm font-medium text-slate-600 md:block">
-    {userEmail}
+    {userFullName || userEmail}
   </span>
 
   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
-    {userEmail ? userEmail.charAt(0).toUpperCase() : "A"}
+    {(userFullName || userEmail).charAt(0).toUpperCase() || "A"}
   </div>
 </div>
             </div>
@@ -3000,12 +3019,15 @@ setMessage("Audit terminé et enregistré avec succès !");
   </button>
 
   <button
-    type="button"
-    onClick={() => downloadAuditPdf(audit.id)}
-    className="ml-2 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700"
-  >
-    {language === "fr" ? "Télécharger PDF" : "Download PDF"}
-  </button>
+  type="button"
+  onClick={() => downloadAuditPdf(audit.id)}
+  disabled={pdfLoadingId !== null}
+  className="ml-2 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {pdfLoadingId === audit.id
+    ? language === "fr" ? "Préparation..." : "Preparing..."
+    : language === "fr" ? "Télécharger PDF" : "Download PDF"}
+</button>
 
   <button
     type="button"

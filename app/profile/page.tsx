@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,6 +21,9 @@ const translations = {
     title: "Mon profil",
     subtitle: "G\u00e9rez les informations et la s\u00e9curit\u00e9 de votre compte AUDITLY.",
     account: "Informations du compte",
+    fullName: "Nom complet",
+    saveProfile: "Enregistrer le profil",
+    profileSuccess: "Votre profil a été mis à jour.",
     identity: "Votre identit\u00e9 sur AUDITLY",
     email: "Adresse e-mail",
     creationDate: "Date de cr\u00e9ation",
@@ -43,6 +46,9 @@ const translations = {
     title: "My profile",
     subtitle: "Manage your AUDITLY account information and security.",
     account: "Account information",
+    fullName: "Full name",
+    saveProfile: "Save profile",
+    profileSuccess: "Your profile has been updated.",
     identity: "Your identity on AUDITLY",
     email: "Email address",
     creationDate: "Creation date",
@@ -68,6 +74,8 @@ export default function ProfilePage() {
   const [language, setLanguage] = useState<"fr" | "en">("fr");
   const t = translations[language];
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
   const [createdAt, setCreatedAt] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -86,6 +94,7 @@ export default function ProfilePage() {
       }
 
       setEmail(data.user.email ?? "");
+      setFullName(data.user.user_metadata?.full_name ?? "");
       setLanguage(
        data.user.user_metadata?.preferred_language === "en" ? "en" : "fr"
       );
@@ -95,6 +104,38 @@ export default function ProfilePage() {
 
     loadProfile();
   }, [router]);
+
+  async function handleProfileUpdate(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  setMessage("");
+  setErrorMessage("");
+
+  if (!fullName.trim()) {
+    setErrorMessage(
+      language === "fr"
+        ? "Veuillez saisir votre nom complet."
+        : "Please enter your full name."
+    );
+    return;
+  }
+
+  setSavingProfile(true);
+
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      full_name: fullName.trim(),
+    },
+  });
+
+  setSavingProfile(false);
+
+  if (error) {
+    setErrorMessage(error.message);
+    return;
+  }
+
+  setMessage(t.profileSuccess);
+}
 
   async function handlePasswordUpdate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -202,6 +243,54 @@ export default function ProfilePage() {
               </p>
             </div>
           </div>
+
+                </section>
+
+        <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mb-6 flex items-center gap-3">
+            <UserRound className="text-blue-600" size={23} />
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {t.fullName}
+              </h2>
+              <p className="text-sm text-slate-500">
+                {t.identity}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleProfileUpdate} className="space-y-4">
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              autoComplete="name"
+              maxLength={80}
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              placeholder={t.fullName}
+            />
+
+            {message && (
+              <p className="text-sm text-green-600">{message}</p>
+            )}
+
+            {errorMessage && (
+              <p className="text-sm text-red-600">{errorMessage}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            >
+              {savingProfile ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <Save size={18} />
+              )}
+              {savingProfile ? t.saving : t.saveProfile}
+            </button>
+          </form>
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -274,7 +363,7 @@ export default function ProfilePage() {
              </button>
           </form>
         </section>
-        
+
 
         <div className="mt-6 text-center">
           <button
